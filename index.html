@@ -353,10 +353,16 @@ $("btnEnviar").onclick = async () => {
   try { await navigator.share({ title: "Árbol de Regalos", text, url }); }
   catch (e) { if (e.name !== "AbortError") copiar(); }
 };
-$("btnImagen").onclick = () => $("lienzo").toBlob(async blob => {
+$("btnImagen").onclick = () => $("lienzo").toBlob(blob => {
   if (!blob) return avisar("No se pudo crear la imagen.");
-  const nombre = `mi-regalo-${compartido.slug}.png`;
-  const archivo = new File([blob], nombre, { type: "image/png" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mi-regalo-${compartido.slug}.png`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  avisar("Imagen descargada. Revisa tu carpeta Descargas.");
+});
   // en el celular, el menú de compartir permite guardarla en la galería
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [archivo] })) {
     try { return await navigator.share({ files: [archivo] }); }
