@@ -81,7 +81,7 @@ header{min-height:54px}
       <input id="remitente" placeholder="Tu nombre o apodo" maxlength="40" required>
       <textarea id="mensaje" rows="4" placeholder="Escribe tu carta" maxlength="500" required></textarea>
       <button>Dejar regalo 🎁</button>
-      <p class="nota">Se lee a partir del 25 de diciembre. El administrador puede ver los mensajes y registra tu tipo y modelo de dispositivo, navegador y parte de tu IP para estadísticas.</p>
+      <p class="nota">Se lee a partir del 25 de diciembre.  Con cariño </p>
     </form>
 
     <div class="fila">
@@ -128,7 +128,7 @@ header{min-height:54px}
       <form id="formCrear">
         <h2>Crea tu árbol</h2>
         <input id="nuevoSlug" placeholder="Usuario de Instagram (@)" maxlength="31" autocapitalize="none" autocomplete="username" required>
-        <input id="nuevoNombre" placeholder="Nombre visible (ej. Juan)" maxlength="40" required>
+        <input id="nuevoNombre" placeholder="Nombre visible (ej. Daniel)" maxlength="40" required>
         <input id="nuevaClave" type="password" placeholder="Contraseña (mínimo 6)" minlength="6" maxlength="64" autocomplete="new-password" required>
         <p class="nota">Anótala: no se puede recuperar. No uses la de tu Instagram.</p>
         <button>Crear mi árbol</button>
@@ -153,7 +153,7 @@ const db = supabase.createClient("https://pyjfyftlmectjoxzgqfu.supabase.co", "sb
 const $ = id => document.getElementById(id);
 const APERTURA = Date.parse("2026-12-25T00:00:00-05:00");
 // Se acepta "-" al leer para no romper links antiguos
-const slug = (new URLSearchParams(location.search).get("para") || "perro").toLowerCase().replace(/^@/, "").replace(/[^a-z0-9._-]/g, "");
+const slug = (new URLSearchParams(location.search).get("para") || "arbolnuevo").toLowerCase().replace(/^@/, "").replace(/[^a-z0-9._-]/g, "");
 let slugGuardar = slug, total = 0;
 let nombreActual = "", compartido = { slug, nombre: "" };
 
@@ -377,20 +377,33 @@ $("btnEnviar").onclick = async () => {
   try { await navigator.share({ title: "Árbol de Regalos", text, url }); }
   catch (e) { if (e.name !== "AbortError") copiar(); }
 };
-$("btnImagen").onclick = () => $("lienzo").toBlob(async blob => {
-  if (!blob) return avisar("No se pudo crear la imagen.");
+$("btnImagen").onclick = async () => {
   const nombre = `mi-regalo-${compartido.slug}.png`;
+  // se genera al instante: iPhone exige compartir apenas se toca el botón
+  const url = $("lienzo").toDataURL("image/png");
+  $("foto").src = url;
+  const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (esIOS) {
+    const bytes = Uint8Array.from(atob(url.split(",")[1]), c => c.charCodeAt(0));
+    const archivo = new File([bytes], nombre, { type: "image/png" });
+    if (navigator.canShare?.({ files: [archivo] })) {
+      try {
+        await navigator.share({ files: [archivo] });
+        return;
+      } catch (e) { if (e.name === "AbortError") return; }
+    }
+    $("foto").hidden = false;
+    return avisar("Mantén presionada la imagen de abajo y elige Guardar en Fotos.");
+  }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = nombre;
   document.body.append(a);
   a.click();
   a.remove();
-  // si el navegador bloquea la descarga, queda la imagen para guardarla a mano
-  $("foto").src = $("lienzo").toDataURL("image/png");
   $("foto").hidden = false;
-  avisar("Si no se descargó, mantén presionada la imagen de abajo y guárdala.");
-});
+  avisar("Si no se descargó, intentelo en Google Chrome o presione la ft d abajo);
+};
 
 document.querySelectorAll("[data-panel]").forEach(b => b.onclick = () => {
   for (const id of ["panelCrear", "panelAbrir"]) $(id).hidden = id !== b.dataset.panel || !$(id).hidden;
@@ -415,5 +428,7 @@ alEnviar("formAbrir", async () => {
   }
 });
 </script>
+  <script data-goatcounter="https://jazcoree.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
