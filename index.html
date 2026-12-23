@@ -368,7 +368,7 @@ $("btnImagen").onclick = () => $("lienzo").toBlob(async blob => {
   // si el navegador bloquea la descarga, queda la imagen para guardarla a mano
   $("foto").src = $("lienzo").toDataURL("image/png");
   $("foto").hidden = false;
-  avisar("Si no se descargó, mantén presionada la imagen de abajo y guárdala.");
+  avisar("Si no se descargó, abre la pagina en Google Chrome ");
 });
 
 document.querySelectorAll("[data-panel]").forEach(b => b.onclick = () => {
