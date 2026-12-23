@@ -81,7 +81,7 @@ header{min-height:54px}
       <input id="remitente" placeholder="Tu nombre o apodo" maxlength="40" required>
       <textarea id="mensaje" rows="4" placeholder="Escribe tu carta" maxlength="500" required></textarea>
       <button>Dejar regalo 🎁</button>
-      <p class="nota">Se lee a partir del 25 de diciembre.  Con cariño </p>
+      <p class="nota">Se lee a partir del 25 de diciembre. Para crear tu arbol, abrir en Google Chrome</p>
     </form>
 
     <div class="fila">
@@ -402,11 +402,17 @@ $("btnImagen").onclick = async () => {
   a.click();
   a.remove();
   $("foto").hidden = false;
-  avisar("Si no se descargó, intentelo en Google Chrome o presione la ft d abajo);
+  avisar("Si no se descargó, ejecutar en Google Chrome");
 };
 
 document.querySelectorAll("[data-panel]").forEach(b => b.onclick = () => {
   for (const id of ["panelCrear", "panelAbrir"]) $(id).hidden = id !== b.dataset.panel || !$(id).hidden;
+  const panel = $(b.dataset.panel);
+  if (!panel.hidden) {
+    $("compartir").hidden = true;
+    $("guardado").hidden = true;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 });
 
 alEnviar("formAbrir", async () => {
